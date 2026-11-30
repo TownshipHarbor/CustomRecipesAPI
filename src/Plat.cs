@@ -129,6 +129,76 @@ namespace CustomRecipesAPI
             return made == null ? null : made.TryCast<MouldItemComponent>();
         }
 
+        internal static ItemSet NewItemSet()
+        {
+            ScriptableObject made = ScriptableObject.CreateInstance(Il2CppType.Of<ItemSet>());
+            return made == null ? null : made.TryCast<ItemSet>();
+        }
+
+        internal static void SetItems(ItemSet set, List<Item> items)
+        {
+            Il2CppSystem.Collections.Generic.List<Item> copy = new Il2CppSystem.Collections.Generic.List<Item>();
+            if (items != null)
+            {
+                foreach (Item item in items)
+                    copy.Add(item);
+            }
+            set.items = copy;
+        }
+
+        internal static void AddItem(ItemSet set, Item item)
+        {
+            Il2CppSystem.Collections.Generic.List<Item> list = set.items;
+            if (list == null)
+            {
+                list = new Il2CppSystem.Collections.Generic.List<Item>();
+                set.items = list;
+            }
+            list.Add(item);
+        }
+
+        internal static Ingot NewIngot()
+        {
+            ScriptableObject made = ScriptableObject.CreateInstance(Il2CppType.Of<Ingot>());
+            return made == null ? null : made.TryCast<Ingot>();
+        }
+
+        internal static void SetIngot(Ingot ingot, float smeltingDuration, PhysicalMaterial physicalMaterial)
+        {
+            ingot.smeltingDuration = smeltingDuration;
+            ingot.physicalMaterial = physicalMaterial;
+        }
+
+        internal static void AppendPhysicalMaterial(SmelterUpgrades upgrades, PhysicalMaterial material)
+        {
+            List<PhysicalMaterial> list = List(upgrades.physicalMaterials);
+            list.Add(material);
+            upgrades.physicalMaterials = Array(list);
+        }
+
+        internal static Material CustomMaterial(Dictionary<ItemSet, Material> materials, ItemSet set)
+        {
+            if (materials == null || set == null)
+                return null;
+            foreach (KeyValuePair<ItemSet, Material> pair in materials)
+            {
+                if (Same(pair.Key, set))
+                    return pair.Value;
+            }
+            return null;
+        }
+
+        internal static void SetMouldMaterial(Mould mould, Material material)
+        {
+            MeshFilter graphic = mould.graphic;
+            if (graphic == null)
+                return;
+            Component found = graphic.gameObject.GetComponent(Il2CppType.Of<MeshRenderer>());
+            MeshRenderer renderer = found == null ? null : found.TryCast<MeshRenderer>();
+            if (renderer != null)
+                renderer.material = material;
+        }
+
         internal static void SetDefinition(MouldItemComponent component, MouldDefinition definition)
         {
             component.definition = definition;

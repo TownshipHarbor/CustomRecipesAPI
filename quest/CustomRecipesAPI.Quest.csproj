@@ -4,7 +4,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>CustomRecipesAPI</AssemblyName>
     <RootNamespace>CustomRecipesAPI</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <DefineConstants>QUEST</DefineConstants>
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
