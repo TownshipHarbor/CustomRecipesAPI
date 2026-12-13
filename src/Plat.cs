@@ -51,17 +51,53 @@ namespace CustomRecipesAPI
             return made == null ? null : made.TryCast<T>();
         }
 
+        static readonly Dictionary<string, uint> DockOwners = new Dictionary<string, uint>
+        {
+            { "Mould Press Input Dock Standard", 13362u },
+            { "Mould Press Input Dock Hebios", 2594u },
+            { "Ore Dock", 44646u },
+            { "Ore Pickup Dock", 44646u }
+        };
+
+        static readonly Dictionary<string, PickupDockSettings> docks = new Dictionary<string, PickupDockSettings>();
+        static readonly HashSet<string> missing = new HashSet<string>();
+
         internal static PickupDockSettings DockSettings(string name)
         {
-            PickupDockSettings found = LoadedDockSettings(name);
+            PickupDockSettings found;
+            if (docks.TryGetValue(name, out found) && found != null)
+                return found;
+            found = LoadedDockSettings(name);
             if (found == null)
             {
-                PrefabManager.PrepareSpawnSetups();
+                LoadOwner(name);
                 found = LoadedDockSettings(name);
             }
             if (found == null)
-                Port.Error("the game has no dock settings named " + name + ", so its filter is left as it was");
+            {
+                if (missing.Add(name))
+                    Port.Error("the game has no dock settings named " + name + ", so its filter is left as it was");
+                return null;
+            }
+            docks[name] = found;
             return found;
+        }
+
+        static void LoadOwner(string name)
+        {
+            uint hash;
+            if (!DockOwners.TryGetValue(name, out hash))
+                return;
+            NetworkPrefab prefab = null;
+            try
+            {
+                prefab = PrefabManager.GetPrefab(hash);
+            }
+            catch (Exception)
+            {
+            }
+            if (prefab != null)
+                Port.Info("loaded " + prefab.name + " (" + hash + ") to reach its " + name + " filter");
         }
 
         static PickupDockSettings LoadedDockSettings(string name)

@@ -129,22 +129,13 @@ namespace CustomRecipesAPI
 
         public static void AddItemsToFilters()
         {
-            PickupDockSettings mouldPressInputDockStandard = Plat.DockSettings("Mould Press Input Dock Standard");
-            if (mouldPressInputDockStandard != null)
-                Port.Filtered += Plat.AddUnique(mouldPressInputDockStandard.IncludedItems, itemsToAddToStandardMouldPress);
+            AddToFilter("Mould Press Input Dock Standard", itemsToAddToStandardMouldPress);
+            AddToFilter("Mould Press Input Dock Hebios", itemsToAddToHebiosMouldPress);
+            AddToFilter("Ore Dock", itemsToAddToSmelter);
+            AddToFilter("Ore Pickup Dock", itemsToAddToSmelter);
 
-            PickupDockSettings mouldPressInputDockHebios = Plat.DockSettings("Mould Press Input Dock Hebios");
-            if (mouldPressInputDockHebios != null)
-                Port.Filtered += Plat.AddUnique(mouldPressInputDockHebios.IncludedItems, itemsToAddToHebiosMouldPress);
-
-            PickupDockSettings oreDock = Plat.DockSettings("Ore Dock");
-            if (oreDock != null)
-                Port.Filtered += Plat.AddUnique(oreDock.IncludedItems, itemsToAddToSmelter);
-
-            PickupDockSettings orePickupDock = Plat.DockSettings("Ore Pickup Dock");
-            if (orePickupDock != null)
-                Port.Filtered += Plat.AddUnique(orePickupDock.IncludedItems, itemsToAddToSmelter);
-
+            if (itemsToAddToSmelterAutodock.Count == 0)
+                return;
             PickupTag smelterAutodockTag = Plat.Tag("tags/Smelter Autodock");
             if (smelterAutodockTag == null)
                 return;
@@ -153,6 +144,15 @@ namespace CustomRecipesAPI
                 if (Plat.AddUnique(item.Tags, smelterAutodockTag))
                     Port.Filtered++;
             }
+        }
+
+        static void AddToFilter(string dock, List<Item> items)
+        {
+            if (items.Count == 0)
+                return;
+            PickupDockSettings settings = Plat.DockSettings(dock);
+            if (settings != null)
+                Port.Filtered += Plat.AddUnique(settings.IncludedItems, items);
         }
 
         public override void OnLateInitializeMelon()

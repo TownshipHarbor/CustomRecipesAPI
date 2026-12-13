@@ -32,6 +32,7 @@ Smelting recipes, ingots, item sets and the smelter run on the server. They are 
 | Patches `SpawnHelper.Spawn` so smelted items spawn with the offsets in `smelterSpawnPositionOffsets` / `smelterSpawnRotationOffsets` | No patch: only a server smelts. The two dictionaries are kept and filled the same way |
 | `VanillaOreAndIngotItems` is filled when the class loads | Filled at the start of setup, before `PreSetUpRecipes`. Read it from your setup handlers, not from `OnInitializeMelon` |
 | A missing dock filter, tag or vanilla item throws and stops setup | It logs an error naming what is missing and setup goes on |
+| Finds a dock filter among what the game has loaded | The Quest loads a structure only when one is near, so the mould press or smelter that owns a filter is loaded first, once, and only when there is something to add to it |
 | The `Mould.SetDefinition` postfix throws for a mould whose item set has no custom material | Such moulds keep their own look |
 | `SetUpMould` has eight parameters | The same, and the seven parameter one from v10 and `AddMouldItemComponent` are kept for mods built against 1.0.0 |
 | Setup at `OnLateInitializeMelon` | The same, and at frame 300 if LemonLoader never calls it |

@@ -5,7 +5,7 @@ namespace CustomRecipesAPI
 {
     internal static class Port
     {
-        internal const string Version = "1.2.0";
+        internal const string Version = "1.2.1";
 
         internal const string Release = "v14";
 
