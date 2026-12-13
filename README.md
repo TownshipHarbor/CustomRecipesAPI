@@ -1,6 +1,6 @@
 # CustomRecipesAPI for Quest
 
-CGNik's CustomRecipesAPI v13, built for the Quest client. Same public API as the PC DLL (81 of 81 public members match), so a mod written against CustomRecipesAPI compiles for Quest without touching its CustomRecipesAPI calls. It also keeps the two v10 members v13 dropped, so Quest mods built against 1.0.0 keep working.
+CGNik's CustomRecipesAPI v14, built for the Quest client. Same public API as the PC DLL (81 of 81 public members match), so a mod written against CustomRecipesAPI compiles for Quest without touching its CustomRecipesAPI calls. It also keeps the two v10 members v13 dropped, so Quest mods built against 1.0.0 keep working.
 
 Original: https://github.com/CG-Nik/CustomRecipesAPI
 
@@ -12,9 +12,9 @@ Headset: put `CustomRecipesAPI.dll` (this build) in the headset's Mods folder, n
 /sdcard/Android/data/com.Alta.ATownshipTale/files/MelonLoader/com.Alta.ATownshipTale/Mods/
 ```
 
-Server: CGNik's own PC `CustomRecipesAPI.dll` v13, as always. A Quest is never a server, so this build is the player side only.
+Server: CGNik's own PC `CustomRecipesAPI.dll` v14. Mods that set up a mould late, such as PotionBottleMould, need v14 there; others work on v13 too. A Quest is never a server, so this build is the player side only.
 
-On its own it shows nothing new. It is what Quest versions of mods built on CustomRecipesAPI need, such as MetalHandleMoulds and CGNiksCustomResources for Quest.
+On its own it shows nothing new. It is what Quest versions of mods built on CustomRecipesAPI need, such as MetalHandleMoulds, CGNiksCustomResources and PotionBottleMould for Quest.
 
 ## What a player's game needs from it
 
@@ -27,7 +27,7 @@ Smelting recipes, ingots, item sets and the smelter run on the server. They are 
 
 ## Differences from the PC DLL
 
-| PC v13 | Quest build |
+| PC v14 | Quest build |
 |---|---|
 | Patches `SpawnHelper.Spawn` so smelted items spawn with the offsets in `smelterSpawnPositionOffsets` / `smelterSpawnRotationOffsets` | No patch: only a server smelts. The two dictionaries are kept and filled the same way |
 | `VanillaOreAndIngotItems` is filled when the class loads | Filled at the start of setup, before `PreSetUpRecipes`. Read it from your setup handlers, not from `OnInitializeMelon` |

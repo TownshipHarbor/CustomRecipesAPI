@@ -308,6 +308,8 @@ namespace CustomRecipesAPI
             {
                 Plat.SetAllowedMaterials(mouldDefinition, itemSet);
             }
+
+            AddItemsToFilters();
         }
 
         public static void FixSmeltingRecipeInspectorValues(SmeltingRecipe smeltingRecipe, Item[] inputs, Item[] outputs)
