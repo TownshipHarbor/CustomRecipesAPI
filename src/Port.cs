@@ -5,7 +5,7 @@ namespace CustomRecipesAPI
 {
     internal static class Port
     {
-        internal const string Version = "1.2.1";
+        internal const string Version = "1.2.2";
 
         internal const string Release = "v14";
 
@@ -17,6 +17,8 @@ namespace CustomRecipesAPI
         };
 
         const int LateStartFrames = 300;
+
+        const int WaitFrames = 30;
 
         static MelonLogger.Instance log;
         static bool done;
@@ -48,21 +50,32 @@ namespace CustomRecipesAPI
 
         static void Tick()
         {
-            if (done)
+            frames++;
+            if (!done)
+            {
+                if (frames == LateStartFrames)
+                    Setup("frame " + LateStartFrames + ", late start never came");
                 return;
-            if (++frames == LateStartFrames)
-                Setup("frame " + LateStartFrames + ", late start never came");
+            }
+            if (frames % WaitFrames != 0 || !Plat.Waiting || !Plat.OwnersArrived())
+                return;
+            int before = Filtered;
+            if (!Run("item filters", Core.AddItemsToFilters))
+                Plat.StopWaiting();
+            Info("the game loaded its prefabs, " + (Filtered - before) + Plural(Filtered - before, " filter entry", " filter entries") + " added");
         }
 
-        internal static void Run(string what, Action action)
+        internal static bool Run(string what, Action action)
         {
             try
             {
                 action();
+                return true;
             }
             catch (Exception ex)
             {
                 Error(what + " failed: " + ex);
+                return false;
             }
         }
 

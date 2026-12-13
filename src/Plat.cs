@@ -61,6 +61,11 @@ namespace CustomRecipesAPI
 
         static readonly Dictionary<string, PickupDockSettings> docks = new Dictionary<string, PickupDockSettings>();
         static readonly HashSet<string> missing = new HashSet<string>();
+        static readonly HashSet<string> waiting = new HashSet<string>();
+
+        internal static bool Waiting => waiting.Count > 0;
+
+        internal static void StopWaiting() => waiting.Clear();
 
         internal static PickupDockSettings DockSettings(string name)
         {
@@ -68,36 +73,42 @@ namespace CustomRecipesAPI
             if (docks.TryGetValue(name, out found) && found != null)
                 return found;
             found = LoadedDockSettings(name);
-            if (found == null)
+            if (found != null)
             {
-                LoadOwner(name);
-                found = LoadedDockSettings(name);
+                waiting.Remove(name);
+                docks[name] = found;
+                return found;
             }
-            if (found == null)
+            if (!OwnerLoaded(name))
             {
-                if (missing.Add(name))
-                    Port.Error("the game has no dock settings named " + name + ", so its filter is left as it was");
+                if (waiting.Add(name))
+                    Port.Info(name + " is not loaded yet, its filter is filled when the game loads its prefabs");
                 return null;
             }
-            docks[name] = found;
-            return found;
+            waiting.Remove(name);
+            if (missing.Add(name))
+                Port.Error("the game has no dock settings named " + name + ", so its filter is left as it was");
+            return null;
         }
 
-        static void LoadOwner(string name)
+        internal static bool OwnersArrived()
         {
-            uint hash;
-            if (!DockOwners.TryGetValue(name, out hash))
-                return;
-            NetworkPrefab prefab = null;
-            try
+            foreach (string name in waiting)
             {
-                prefab = PrefabManager.GetPrefab(hash);
+                if (OwnerLoaded(name))
+                    return true;
             }
-            catch (Exception)
-            {
-            }
-            if (prefab != null)
-                Port.Info("loaded " + prefab.name + " (" + hash + ") to reach its " + name + " filter");
+            return false;
+        }
+
+        static bool OwnerLoaded(string name)
+        {
+            uint owner;
+            bool known = DockOwners.TryGetValue(name, out owner);
+            Il2CppSystem.Collections.Generic.Dictionary<uint, NetworkPrefab> map = PrefabManager.prefabMap;
+            if (map == null || map.Count == 0)
+                return false;
+            return !known || map.ContainsKey(owner);
         }
 
         static PickupDockSettings LoadedDockSettings(string name)
